@@ -1,24 +1,28 @@
-from app.extensions.db import db
 from app.models.inventory import Inventory
+from app.extensions.db import db
 
 
 class InventoryRepository:
 
     @staticmethod
-    def create(item: Inventory):
-        db.session.add(item)
+    def create(inventory):
+        db.session.add(inventory)
         db.session.commit()
-        return item
-
-    @staticmethod
-    def get_by_name(name: str):
-        return Inventory.query.filter_by(
-            item_name=name
-        ).first()
+        return inventory
 
     @staticmethod
     def get_all():
         return Inventory.query.all()
+
+    @staticmethod
+    def get_by_id(item_id):
+        return Inventory.query.get(item_id)
+
+    @staticmethod
+    def get_by_name(item_name):
+        return Inventory.query.filter_by(
+            item_name=item_name
+        ).first()
 
     @staticmethod
     def update():

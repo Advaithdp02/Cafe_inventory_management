@@ -5,6 +5,7 @@ from app.extensions.migrate import migrate
 from app.routes.order_routes import order_bp
 from app.routes.health_routes import health_bp
 from app.routes.billing_routes import billing_bp
+from app.routes.inventory_routes import inventory_bp
 
 from dotenv import load_dotenv
 
@@ -34,5 +35,5 @@ def create_app():
     app.register_blueprint(health_bp)
     app.register_blueprint(order_bp)
     app.register_blueprint(billing_bp)
-
+    app.register_blueprint(inventory_bp)
     return app
