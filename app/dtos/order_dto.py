@@ -2,7 +2,7 @@ from pydantic import Field
 from typing import List
 
 from app.dtos.common_dto import BaseDTO
-
+from app.enums.order_status import OrderStatus
 
 class CreateOrderItemDTO(BaseDTO):
     item_name: str
@@ -16,7 +16,7 @@ class CreateOrderDTO(BaseDTO):
 
 
 class UpdateOrderStatusDTO(BaseDTO):
-    status: str
+    status: OrderStatus
 
 
 class OrderItemResponseDTO(BaseDTO):

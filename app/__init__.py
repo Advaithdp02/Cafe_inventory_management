@@ -2,6 +2,8 @@ from flask import Flask
 import os
 from app.extensions.db import db
 from app.extensions.migrate import migrate
+from app.routes.order_routes import order_bp
+from app.routes.health_routes import health_bp
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -27,5 +29,7 @@ def create_app():
         Invoice,
         Inventory,
     )
+    app.register_blueprint(health_bp)
+    app.register_blueprint(order_bp)
 
     return app
