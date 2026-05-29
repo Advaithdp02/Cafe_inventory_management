@@ -2,7 +2,10 @@ from app.models.invoice import Invoice
 from app.repositories.order_repository import OrderRepository
 from app.repositories.invoice_repository import InvoiceRepository
 from app.dtos.invoice_dto import InvoiceResponseDTO
-
+from app.exceptions.not_found_exception import NotFoundException
+from app.exceptions.bad_request_exception import BadRequestException
+from app.services.log_service import LogService
+    
 
 class BillingService:
 
@@ -12,12 +15,12 @@ class BillingService:
         order = OrderRepository.get_by_id(order_id)
 
         if not order:
-            raise Exception("Order not found")
+            raise NotFoundException("Order not found")
 
         existing = InvoiceRepository.get_by_order_id(order_id)
 
         if existing:
-            raise Exception(
+            raise BadRequestException(
                 "Invoice already generated for this order"
             )
 
@@ -52,6 +55,10 @@ class BillingService:
         )
 
         invoice = InvoiceRepository.create(invoice)
+        LogService.info(
+        message=f"Invoice {invoice.id} generated for order {order_id}",
+        service="BillingService"
+        )
 
         return InvoiceResponseDTO(
             id=invoice.id,
@@ -71,7 +78,7 @@ class BillingService:
         )
 
         if not invoice:
-            raise Exception(
+            raise NotFoundException(
                 "Invoice not found"
             )
 

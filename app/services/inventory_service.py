@@ -6,6 +6,8 @@ from app.dtos.inventory_dto import (
     UpdateInventoryDTO,
     InventoryResponseDTO
 )
+from app.exceptions.not_found_exception import NotFoundException
+from app.services.log_service import LogService
 
 
 class InventoryService:
@@ -33,6 +35,10 @@ class InventoryService:
         )
 
         item = InventoryRepository.create(item)
+        LogService.info(
+        message=f"Inventory item {item.item_name} added",
+        service="InventoryService"
+        )
 
         return InventoryResponseDTO(
             id=item.id,
@@ -62,7 +68,7 @@ class InventoryService:
         )
 
         if not item:
-            raise Exception(
+            raise NotFoundException(
                 "Inventory item not found"
             )
 
@@ -80,7 +86,7 @@ class InventoryService:
         )
 
         if not item:
-            raise Exception(
+            raise NotFoundException(
                 "Inventory item not found"
             )
 
@@ -88,6 +94,11 @@ class InventoryService:
 
         InventoryRepository.update()
 
+
+        LogService.info(
+        message=f"Inventory item {item.item_name} updated",
+        service="InventoryService"
+        )
         return InventoryResponseDTO(
             id=item.id,
             item_name=item.item_name,

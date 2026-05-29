@@ -7,10 +7,11 @@ from app.dtos.order_dto import (
     CreateOrderDTO,
     OrderResponseDTO
 )
-
+from app.exceptions.not_found_exception import NotFoundException
+from app.services.log_service import LogService
 
 class OrderService:
-
+    
     @staticmethod
     def create_order(dto: CreateOrderDTO):
 
@@ -34,10 +35,14 @@ class OrderService:
             )
 
         saved_order = OrderRepository.create(order)
-
+        LogService.info(
+        message=f"Order {saved_order.id} created",
+        service="OrderService"
+        )
         return OrderResponseDTO.model_validate(
             saved_order
         )
+    
 
     @staticmethod
     def get_order(order_id: int):
@@ -45,7 +50,7 @@ class OrderService:
         order = OrderRepository.get_by_id(order_id)
 
         if not order:
-            raise ValueError("Order not found")
+            raise NotFoundException("Order not found")
 
         return OrderResponseDTO.model_validate(order)
 
@@ -65,10 +70,14 @@ class OrderService:
         order = OrderRepository.get_by_id(order_id)
 
         if not order:
-            raise ValueError("Order not found")
+            raise NotFoundException("Order not found")
 
         order.status = status.value
 
         OrderRepository.update()
+        LogService.info(
+        message=f"Order {order.id} status updated to {status.value}",
+        service="OrderService"
+        )
 
         return OrderResponseDTO.model_validate(order)
