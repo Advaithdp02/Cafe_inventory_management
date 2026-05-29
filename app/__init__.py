@@ -1,0 +1,31 @@
+from flask import Flask
+import os
+from app.extensions.db import db
+from app.extensions.migrate import migrate
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def create_app():
+    app = Flask(__name__)
+    DB_USER=os.getenv("DB_USER")
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        f"postgresql://{DB_USER}@localhost:5432/cafe_db"
+    )
+
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    @app.route("/")
+    def home():
+        return {"message": "Cafe Management API"}
+    from app.models import (
+        Order,
+        OrderItem,
+        Invoice,
+        Inventory,
+    )
+
+    return app
