@@ -1,5 +1,7 @@
+import json
 from app.models.inventory import Inventory
 from app.repositories.inventory_repository import InventoryRepository
+from app.extensions import redis_client
 
 from app.dtos.inventory_dto import (
     CreateInventoryDTO,
@@ -22,7 +24,7 @@ class InventoryService:
         if existing:
             existing.quantity += dto.quantity
             InventoryRepository.update()
-
+            redis_client.delete("inventory:all")
             return InventoryResponseDTO(
                 id=existing.id,
                 item_name=existing.item_name,
@@ -39,6 +41,7 @@ class InventoryService:
         message=f"Inventory item {item.item_name} added",
         service="InventoryService"
         )
+        redis_client.delete("inventory:all")
 
         return InventoryResponseDTO(
             id=item.id,
@@ -49,17 +52,35 @@ class InventoryService:
     @staticmethod
     def get_items():
 
+        cached = redis_client.get("inventory:all")
+
+        if cached:
+            return [
+                InventoryResponseDTO(**item)
+                for item in json.loads(cached)
+            ]
+
         items = InventoryRepository.get_all()
 
-        return [
+        result = [
             InventoryResponseDTO(
                 id=item.id,
                 item_name=item.item_name,
                 quantity=item.quantity
-            )
+            ).model_dump()
             for item in items
         ]
 
+        redis_client.setex(
+            "inventory:all",
+            300,
+            json.dumps(result)
+        )
+
+        return [
+            InventoryResponseDTO(**item)
+            for item in result
+        ]
     @staticmethod
     def get_item(item_id):
 
@@ -71,6 +92,7 @@ class InventoryService:
             raise NotFoundException(
                 "Inventory item not found"
             )
+        
 
         return InventoryResponseDTO(
             id=item.id,
@@ -99,6 +121,7 @@ class InventoryService:
         message=f"Inventory item {item.item_name} updated",
         service="InventoryService"
         )
+        redis_client.delete("inventory:all")
         return InventoryResponseDTO(
             id=item.id,
             item_name=item.item_name,

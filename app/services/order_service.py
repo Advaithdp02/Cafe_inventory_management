@@ -10,6 +10,9 @@ from app.dtos.order_dto import (
 from app.exceptions.not_found_exception import NotFoundException
 from app.services.log_service import LogService
 
+import json
+from app.extensions.redis_client import redis_client
+
 class OrderService:
     
     @staticmethod
@@ -35,6 +38,7 @@ class OrderService:
             )
 
         saved_order = OrderRepository.create(order)
+        redis_client.delete("orders:all")
         LogService.info(
         message=f"Order {saved_order.id} created",
         service="OrderService"
@@ -56,6 +60,19 @@ class OrderService:
 
     @staticmethod
     def get_orders():
+        cached = redis_client.get("orders:all")
+
+        if cached:
+            LogService.info(
+                message="Orders cache hit",
+                service="OrderService"
+            )
+
+            return [
+                OrderResponseDTO(**order)
+                for order in json.loads(cached)
+            ]
+
 
         orders = OrderRepository.get_all()
 
@@ -79,5 +96,7 @@ class OrderService:
         message=f"Order {order.id} status updated to {status.value}",
         service="OrderService"
         )
+        redis_client.delete("orders:all")
+
 
         return OrderResponseDTO.model_validate(order)
