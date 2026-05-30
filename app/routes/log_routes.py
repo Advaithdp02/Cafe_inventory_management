@@ -10,6 +10,48 @@ log_bp = Blueprint(
 
 @log_bp.get("")
 def get_logs():
+    """
+    Get Application Logs
+    ---
+    tags:
+      - Logs
+
+    responses:
+      200:
+        description: List of application logs
+        schema:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                example: 1
+
+              level:
+                type: string
+                example: INFO
+
+              method:
+                type: string
+                example: POST
+
+              endpoint:
+                type: string
+                example: /inventory/upload
+
+              service:
+                type: string
+                example: AIService
+
+              message:
+                type: string
+                example: "AI recognized item: Coffee Beans"
+
+              created_at:
+                type: string
+                example: 2026-05-30T10:25:00
+    """
 
     logs = LogService.get_logs()
 

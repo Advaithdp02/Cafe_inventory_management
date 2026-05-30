@@ -37,13 +37,28 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         f"postgresql://{DB_USER}@localhost:5432/cafe_db"
     )
-    swagger_config = {
-    "title": "Cafe Management System API",
-    "version": "1.0.0",
-    "description": "Cafe Inventory, Billing, Orders and AI Recognition APIs"
+    swagger_template = {
+    "swagger": "2.0",
+    "info": {
+        "title": "Cafe Management System API",
+        "description": """
+        Backend API for Cafe Management System.
+
+        Features:
+        - Orders Management
+        - Billing & Invoice Generation
+        - Inventory Management
+        - AI Inventory Recognition
+        - Centralized Logging
+        """,
+        "version": "1.0.0",
+        "contact": {
+            "name": "Advaith Dinesan"
+        }
+    }
 }
 
-    Swagger(app, template=swagger_config)
+    Swagger(app, template=swagger_template)
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
