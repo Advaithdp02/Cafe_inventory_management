@@ -2,6 +2,7 @@ from flask import Flask
 import os
 
 from dotenv import load_dotenv
+from flasgger import Swagger
 
 from app.extensions.db import db
 from app.extensions.migrate import migrate
@@ -11,6 +12,9 @@ from app.routes.order_routes import order_bp
 from app.routes.billing_routes import billing_bp
 from app.routes.inventory_routes import inventory_bp
 from app.routes.log_routes import log_bp
+from app.routes.ai_routes import ai_bp
+
+
 from app.exceptions.handler import (
     register_exception_handlers
 )
@@ -33,6 +37,13 @@ def create_app():
     app.config["SQLALCHEMY_DATABASE_URI"] = (
         f"postgresql://{DB_USER}@localhost:5432/cafe_db"
     )
+    swagger_config = {
+    "title": "Cafe Management System API",
+    "version": "1.0.0",
+    "description": "Cafe Inventory, Billing, Orders and AI Recognition APIs"
+}
+
+    Swagger(app, template=swagger_config)
 
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
@@ -62,5 +73,6 @@ def create_app():
     app.register_blueprint(billing_bp)
     app.register_blueprint(inventory_bp)
     app.register_blueprint(log_bp)
+    app.register_blueprint(ai_bp)
 
     return app
