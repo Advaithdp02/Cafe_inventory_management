@@ -471,8 +471,7 @@ Benefits:
 
 # Author
 
-**Advaith Dinesan Pudussery**
+**Advaith Dinesan**
 
 Backend Engineer | Full Stack Developer
 
-Built to demonstrate scalable backend architecture, AI integration, containerization, and production-ready engineering practices.
